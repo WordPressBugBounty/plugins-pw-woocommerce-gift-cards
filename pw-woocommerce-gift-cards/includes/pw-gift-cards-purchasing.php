@@ -117,10 +117,10 @@ final class PW_Gift_Cards_Purchasing {
 
         foreach ( $pw_gift_cards->gift_card_meta as $key => $display ) {
             if ( isset( $_REQUEST[ $key ] ) ) {
-                if ( $key == PWGC_MESSAGE_META_KEY ) {
-                    $cart_item_data[ $key ] = sanitize_textarea_field( stripslashes( $_REQUEST[ $key ] ) );
+                if ( pwgc_is_customer_gift_card_text_meta( $key ) ) {
+                    $cart_item_data[ $key ] = pwgc_sanitize_customer_text( $_REQUEST[ $key ], $key === PWGC_MESSAGE_META_KEY );
                 } else {
-                    $cart_item_data[ $key ] = sanitize_text_field( stripslashes( $_REQUEST[ $key ] ) );
+                    $cart_item_data[ $key ] = sanitize_text_field( wp_unslash( $_REQUEST[ $key ] ) );
                 }
             }
         }
@@ -147,6 +147,9 @@ final class PW_Gift_Cards_Purchasing {
             if ( isset( $cart_item[ $key ] ) ) {
                 $value = $cart_item[ $key ];
                 if ( !empty( $value ) ) {
+                    if ( pwgc_is_customer_gift_card_text_meta( $key ) ) {
+                        $value = esc_html( $value );
+                    }
                     $item_data[] = array(
                         'key' => $display,
                         'value' => $value
@@ -164,7 +167,10 @@ final class PW_Gift_Cards_Purchasing {
         if ( !empty( $product_permalink ) ) {
             foreach ( $pw_gift_cards->gift_card_meta as $key => $display ) {
                 if ( strpos( $product_permalink, $key ) === false && isset( $cart_item[ $key ] ) ) {
-                    $product_permalink = add_query_arg( $key, urlencode( nl2br( $cart_item[ $key ] ) ), $product_permalink );
+                    // Plain text only — do not inject HTML (e.g. nl2br) into query args.
+                    $plain = preg_replace( '/<[^>]*>/', '', (string) $cart_item[ $key ] );
+                    $plain = str_replace( array( '<', '>' ), '', $plain );
+                    $product_permalink = add_query_arg( $key, rawurlencode( $plain ), $product_permalink );
                 }
             }
         }
@@ -500,6 +506,16 @@ final class PW_Gift_Cards_Purchasing {
                 unset( $formatted_meta[ $id ] );
                 continue;
             }
+
+            // Escape customer text so stored markup cannot execute via wp_kses_post (covers legacy orders).
+            if ( pwgc_is_customer_gift_card_text_meta( $meta->key ) ) {
+                $escaped = esc_html( $meta->value );
+                if ( $meta->key === PWGC_MESSAGE_META_KEY ) {
+                    $meta->display_value = wpautop( $escaped );
+                } else {
+                    $meta->display_value = '<p>' . $escaped . '</p>';
+                }
+            }
         }
 
         return $formatted_meta;
@@ -510,10 +526,10 @@ final class PW_Gift_Cards_Purchasing {
 
         foreach ( $pw_gift_cards->gift_card_meta as $key => $display ) {
             if ( isset( $order_item[ $key ] ) ) {
-                if ( $key == PWGC_MESSAGE_META_KEY ) {
-                    $cart_item_data[ $key ] = sanitize_textarea_field( stripslashes( $order_item[ $key ] ) );
+                if ( pwgc_is_customer_gift_card_text_meta( $key ) ) {
+                    $cart_item_data[ $key ] = pwgc_sanitize_customer_text( $order_item[ $key ], $key === PWGC_MESSAGE_META_KEY );
                 } else {
-                    $cart_item_data[ $key ] = sanitize_text_field( stripslashes( $order_item[ $key ] ) );
+                    $cart_item_data[ $key ] = sanitize_text_field( wp_unslash( $order_item[ $key ] ) );
                 }
             }
         }

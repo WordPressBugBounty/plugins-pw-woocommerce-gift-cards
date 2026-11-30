@@ -171,8 +171,8 @@ class WC_Email_PW_Gift_Card extends WC_Email {
 
         $this->add_placeholder( '{gift_card_number}', $this->object->gift_card_number );
         $this->add_placeholder( '{amount}', strip_tags( wc_price( $this->object->amount ) ) );
-        $this->add_placeholder( '{sender}', $this->object->from );
-        $this->add_placeholder( '{message}', $this->object->message );
+        $this->add_placeholder( '{sender}', esc_html( $this->object->from ) );
+        $this->add_placeholder( '{message}', esc_html( $this->object->message ) );
 
         if ( is_a( $this->object->product, 'WC_Product' ) ) {
             $this->add_placeholder( '{product_title}', $this->object->product->get_title() );

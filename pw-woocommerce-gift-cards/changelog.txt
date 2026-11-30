@@ -1,3 +1,6 @@
+= 2.58 =
+* Clarifications to the readme.txt file. Confirmed compatibility with WordPress 7.2. Fixed handling of special characters in gift card To, From, and Message fields.
+
 = 2.57 =
 * Blocks notification for invalid gift card number.
 

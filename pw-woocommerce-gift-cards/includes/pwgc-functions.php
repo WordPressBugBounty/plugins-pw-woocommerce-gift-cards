@@ -2,6 +2,57 @@
 
 defined( 'ABSPATH' ) or exit;
 
+if ( ! function_exists( 'pwgc_sanitize_customer_text' ) ) {
+    /**
+     * Sanitize customer-supplied gift card text (From, To, Message, etc.).
+     *
+     * sanitize_text_field() / sanitize_textarea_field() alone are not enough: PHP
+     * strip_tags() leaves markup like "< div ...>" intact, which wp_kses_post()
+     * later treats as HTML (stored XSS in order admin / emails).
+     *
+     * @param string $value    Raw input (may be slashed).
+     * @param bool   $textarea Whether to preserve newlines (message field).
+     * @return string
+     */
+    function pwgc_sanitize_customer_text( $value, $textarea = false ) {
+        $value = wp_unslash( $value );
+
+        // Remove tag-like sequences, including whitespace after "<" that strip_tags ignores.
+        $value = preg_replace( '/<[^>]*>/', '', $value );
+
+        // Neutralize any remaining angle brackets so they cannot become tags via wp_kses_post.
+        $value = str_replace( array( '<', '>' ), '', $value );
+
+        if ( $textarea ) {
+            return sanitize_textarea_field( $value );
+        }
+
+        return sanitize_text_field( $value );
+    }
+}
+
+if ( ! function_exists( 'pwgc_is_customer_gift_card_text_meta' ) ) {
+    /**
+     * Whether an order/cart meta key is customer-authored gift card text.
+     *
+     * @param string $key Meta key.
+     * @return bool
+     */
+    function pwgc_is_customer_gift_card_text_meta( $key ) {
+        $keys = array(
+            PWGC_TO_META_KEY,
+            PWGC_FROM_META_KEY,
+            PWGC_MESSAGE_META_KEY,
+        );
+
+        if ( defined( 'PWGC_RECIPIENT_NAME_META_KEY' ) ) {
+            $keys[] = PWGC_RECIPIENT_NAME_META_KEY;
+        }
+
+        return in_array( $key, $keys, true );
+    }
+}
+
 if ( ! function_exists( 'pwgc_set_table_names' ) ) {
     function pwgc_set_table_names() {
         global $wpdb;

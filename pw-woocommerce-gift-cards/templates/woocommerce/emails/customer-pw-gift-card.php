@@ -126,7 +126,7 @@ if ( ! $item_data->preview ) {
     if ( !empty( $item_data->from ) ) {
         ?>
         <div id="pwgc-email-from" class="pwgc-email-section pwgc-email-to-message">
-            <?php _e( 'From', 'pw-woocommerce-gift-cards' ); ?>: <?php echo $item_data->from; ?>
+            <?php _e( 'From', 'pw-woocommerce-gift-cards' ); ?>: <?php echo esc_html( $item_data->from ); ?>
         </div>
         <?php
     }
@@ -134,7 +134,7 @@ if ( ! $item_data->preview ) {
     if ( !empty( $item_data->message ) ) {
         ?>
         <div id="pwgc-email-message" class="pwgc-email-section pwgc-email-to-message">
-            <?php echo nl2br( $item_data->message ); ?>
+            <?php echo nl2br( esc_html( $item_data->message ) ); ?>
         </div>
         <?php
     }
