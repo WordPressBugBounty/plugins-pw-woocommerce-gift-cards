@@ -792,6 +792,8 @@ final class PW_Gift_Cards_Redeeming {
             unset( $session_data['gift_cards'][ $card_number ] );
             WC()->session->set( PWGC_SESSION_KEY, $session_data );
         }
+
+        return true;
     }
 
     function woocommerce_get_shop_coupon_data( $data, $coupon_code ) {

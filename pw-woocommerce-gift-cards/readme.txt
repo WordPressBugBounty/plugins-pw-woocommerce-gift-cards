@@ -5,7 +5,7 @@ Tags: gift cards, gift card, woocommerce gift cards, gift certificates, vouchers
 Requires at least: 4.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.58
+Stable tag: 2.59
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -156,6 +156,9 @@ Buy the Pro version here: <a href="https://www.pimwick.com/gift-cards/">https://
 
 == Changelog ==
 
+= 2.59 =
+* Fix Blocks cart gift card remove returning a false error.
+
 = 2.58 =
 * Clarifications to the readme.txt file. Confirmed compatibility with WordPress 7.2. Fixed handling of special characters in gift card To, From, and Message fields.
 
@@ -183,15 +186,12 @@ Buy the Pro version here: <a href="https://www.pimwick.com/gift-cards/">https://
 = 2.50 =
 * YayCurrency integration updates. Confirmed compatibility with WordPress 7.1. Additional integration updates for YayCurrency.
 
-= 2.49 =
-* Small bug fix for YayCurrency integration. Minor bug fix.
-
 = Previous versions =
 * See changelog.txt
 
 == Upgrade Notice ==
 
-= 2.58 =
-* Clarifications to the readme.txt file. Confirmed compatibility with WordPress 7.2. Fixed handling of special characters in gift card To, From, and Message fields.
+= 2.59 =
+* Fix Blocks cart gift card remove returning a false error.
 
 
